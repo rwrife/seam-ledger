@@ -19,10 +19,8 @@ struct BackupManagerView: View {
     @State private var archive: ProjectBackupArchive?
     @State private var message: String?
     #if DEBUG
-    #if DEBUG
     // Static so it survives the sheet being dismissed and reopened within one UI-test run.
     private static var lastExportedURL: URL?
-    #endif
     #endif
 
     var body: some View {
