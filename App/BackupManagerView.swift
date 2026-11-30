@@ -19,7 +19,10 @@ struct BackupManagerView: View {
     @State private var archive: ProjectBackupArchive?
     @State private var message: String?
     #if DEBUG
-    @State private var lastExportedURL: URL?
+    #if DEBUG
+    // Static so it survives the sheet being dismissed and reopened within one UI-test run.
+    private static var lastExportedURL: URL?
+    #endif
     #endif
 
     var body: some View {
@@ -43,7 +46,7 @@ struct BackupManagerView: View {
             switch result {
             case let .success(url):
                 #if DEBUG
-                lastExportedURL = url
+                Self.lastExportedURL = url
                 #endif
                 message = "Backup saved. It contains private project history, photos and PDFs."
             case let .failure(error): message = "Backup export failed: \(error.localizedDescription)"
@@ -117,7 +120,7 @@ struct BackupManagerView: View {
     private func beginImport() {
         #if DEBUG
         // UI tests cannot reliably drive the system Files picker; re-read the file the export just saved.
-        if ProcessInfo.processInfo.arguments.contains("-UITestBackupImport"), let lastExportedURL {
+        if ProcessInfo.processInfo.arguments.contains("-UITestBackupImport"), let lastExportedURL = Self.lastExportedURL {
             importArchive(.success(lastExportedURL))
             return
         }
